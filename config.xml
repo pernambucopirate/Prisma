@@ -7,7 +7,7 @@
 
     <name>Prisma Player</name>
     <description>Free and open-source video player for Samsung Smart TVs (Tizen 2.3+): 4K/8K, HDR10/HDR10+, HEVC, AV1, VP9, fully customizable subtitles, USB, network folders, URL/M3U and Jellyfin. GPL-3.0-or-later.</description>
-    <author href="https://github.com/pernambucopirate/Prisma-Player">PernambucoPirate</author>
+    <author href="https://github.com/pernambucopirate/Prisma">PernambucoPirate</author>
     <license href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</license>
     <icon src="icon.png"/>
     <content src="index.html"/>

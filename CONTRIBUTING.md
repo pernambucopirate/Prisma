@@ -4,7 +4,7 @@ Thanks for helping! Bug reports, translations, tests on other TV models and pull
 
 ## Reporting bugs
 
-Open an [issue](https://github.com/pernambucopirate/Prisma-Player/issues) with:
+Open an [issue](https://github.com/pernambucopirate/Prisma/issues) with:
 - the TV model and year. *Settings › Your TV* in the app shows the model, firmware and Tizen version;
 - the source you used (USB, network folder, link, Jellyfin) and the file format, if relevant (for example "MKV, HEVC 10-bit, DTS");
 - what you did, what you expected and what happened. A photo of the screen helps a lot.

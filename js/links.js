@@ -5,8 +5,8 @@
   'use strict';
   P.version = '2.0.0';
   P.links = {
-    repo: 'https://github.com/pernambucopirate/Prisma-Player',
-    issues: 'https://github.com/pernambucopirate/Prisma-Player/issues',
+    repo: 'https://github.com/pernambucopirate/Prisma',
+    issues: 'https://github.com/pernambucopirate/Prisma/issues',
     kofi: 'https://ko-fi.com/pernambucopirate',
     pixKey: '7794a7c2-b1c8-4f7a-af95-3ae05116a46c',
     pixName: 'PERNAMBUCOPIRATE',
