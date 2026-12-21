@@ -66,34 +66,63 @@ O Prisma consulta o que a TV consegue fazer, em vez de supor um modelo.
 
 ## Instalação
 
-Você precisa de um computador na mesma rede que a TV.
+Você precisa de um computador com **Windows, macOS ou Linux** na mesma rede que a TV. O Prisma não está na loja da Samsung, então é instalado como qualquer app de desenvolvedor: o computador empacota o app, assina e envia para a TV.
 
 ### 1. Ligue o modo desenvolvedor da TV
-1. Descubra o IP do computador (`hostname -I` no Linux).
+1. Descubra o IP do computador:
+   - **Windows**: rode `ipconfig` e procure *Endereço IPv4*.
+   - **macOS**: *Ajustes do Sistema › Wi-Fi* (ou *Rede*) *› Detalhes › TCP/IP*, ou rode `ipconfig getifaddr en0` no Terminal.
+   - **Linux**: rode `hostname -I`.
 2. Na TV, abra **Apps**. Com a tela de Apps em foco, digite **1 2 3 4 5** no controle. Nos controles sem números, use o botão **123** da tela.
 3. Ligue o **Developer mode**, digite o IP do computador e confirme.
 4. Reinicie a TV **segurando o botão de ligar** até ela religar.
 5. Anote o IP da TV: *Configurações › Geral › Rede › Status da rede*.
 
-### 2. Instale com contêiner (mais fácil, qualquer Linux)
-Você precisa do `podman` ou do `docker`. Baixe este repositório e rode:
-```bash
-./tv-install.sh <IP-da-TV>
-```
-O script usa a imagem [`vitalets/tizen-webos-sdk`](https://hub.docker.com/r/vitalets/tizen-webos-sdk). Na primeira vez, ele cria um certificado de assinatura. Depois empacota, instala e abre o app. Para atualizar, rode o mesmo comando.
+### 2. Baixe o Prisma
+Baixe o **Source code (zip)** da [versão mais recente](https://github.com/pernambucopirate/Prisma/releases/latest) e extraia, ou clone o repositório.
 
-### 3. Ou com o Tizen Studio
-Instale o [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) com a **Samsung Certificate Extension** e as **TV Extensions**. Depois rode:
-```bash
-~/tizen-studio/tools/sdb connect <IP-da-TV>
-./build.sh <IP-da-TV>
-```
+### 3. Instale
+Escolha um dos caminhos:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| **A. Contêiner** (mais fácil, sem Tizen Studio) | Docker Desktop + `tv-install.cmd` | Docker Desktop + `./tv-install.sh` | podman ou docker + `./tv-install.sh` |
+| **B. Tizen Studio** | `tv-install.cmd <IP-da-TV> -TizenStudio` | `./build.sh <IP-da-TV>` | `./build.sh <IP-da-TV>` |
+
+#### A. Com contêiner
+- **Windows**: instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e abra uma vez. Na pasta do Prisma, clique duas vezes em **`tv-install.cmd`** e digite o IP da TV. No terminal, o comando é `.\tv-install.cmd 192.168.0.31`.
+- **macOS**: instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) (OrbStack ou Colima também servem) e abra. No Terminal, dentro da pasta do Prisma, rode `./tv-install.sh 192.168.0.31`. Nos Macs com Apple Silicon, as ferramentas do Tizen rodam emuladas e ficam mais lentas.
+- **Linux**: com `podman` ou `docker`, rode `./tv-install.sh 192.168.0.31`.
+
+Os scripts usam a imagem [`vitalets/tizen-webos-sdk`](https://hub.docker.com/r/vitalets/tizen-webos-sdk). Na primeira vez, criam um certificado de assinatura e o guardam no volume `tizendata`. Depois empacotam, instalam e abrem o app. Para atualizar, rode o mesmo comando.
+
+#### B. Com o Tizen Studio
+1. Instale o [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download). No **Package Manager › Extension SDK**, instale a **Samsung Certificate Extension** e as **TV Extensions**.
+2. Rode, na pasta do Prisma:
+   - **Windows**: `.\tv-install.cmd 192.168.0.31 -TizenStudio`
+   - **macOS e Linux**: `./build.sh 192.168.0.31`
+
+Se não houver um perfil de certificado chamado `prisma`, o script cria um certificado de autor Tizen. Para usar outro perfil: `PROFILE=nome ./build.sh …`, ou `-CertProfile nome` no Windows. Os scripts procuram o Tizen Studio em `~/tizen-studio` e, no Windows, também em `C:\tizen-studio`. Se estiver em outro lugar, defina `TIZEN_HOME`.
 
 ### Certificado Samsung
-Alguns modelos recusam apps assinados com o certificado Tizen comum. Se a instalação falhar com erro de certificado:
-1. Com a TV conectada, abra o **Certificate Manager** do Tizen Studio e crie um perfil **Samsung › TV** chamado `prisma`. Ele lê o DUID da TV e pede login com uma conta Samsung.
-2. No **Device Manager**, clique com o botão direito na TV e escolha **Permit to install applications**.
-3. Rode `./build.sh <IP-da-TV>` de novo.
+Alguns modelos recusam apps assinados com o certificado Tizen comum. Se a instalação falhar com erro de certificado ou de assinatura:
+1. Instale o Tizen Studio como no caminho **B**. Com a TV no modo desenvolvedor, abra **Tools › Certificate Manager** e crie um perfil **Samsung › TV** chamado `prisma`. Ele lê o DUID da TV e pede login com uma conta Samsung.
+2. Em **Tools › Device Manager**, conecte à TV, clique nela com o botão direito e escolha **Permit to install applications**.
+3. Instale pelo caminho **B**. O contêiner do caminho A não enxerga esse certificado.
+
+### .wgt pronto
+Cada versão também traz um `Prisma-<versão>.wgt`, gerado automaticamente pelo GitHub. Ele é assinado com um certificado de autor genérico: só instala nas TVs que aceitam esse tipo de certificado, e você ainda precisa das ferramentas do Tizen para enviá-lo à TV. Se depois instalar a sua própria versão, desinstale o Prisma da TV antes, porque a TV recusa uma atualização assinada com outro certificado. Para a maioria das pessoas, os scripts acima são mais fáceis.
+
+### Problemas comuns
+- **Não conecta à TV**: o IP digitado no modo desenvolvedor precisa ser o IP atual do computador. Se o roteador deu outro IP ao computador, digite de novo na TV e reinicie a TV. Deixe os dois na mesma rede e desligue qualquer VPN.
+- **O Firewall do Windows pergunta sobre o `sdb` ou o Docker**: permita o acesso em redes privadas.
+- **"Docker não está rodando"**: abra o Docker Desktop e espere ele dizer que está pronto.
+- **O Windows bloqueia o script**: rode o `tv-install.cmd`, não o `tv-install.ps1`. O `.cmd` abre o PowerShell sem mudar a política de execução.
+- **macOS ou Linux dizem "permission denied"**: rode `chmod +x tv-install.sh build.sh` uma vez.
+- **Erro de certificado ou de assinatura**: veja [Certificado Samsung](#certificado-samsung).
+- **Atualização recusada depois de trocar o jeito de instalar**: o pacote novo tem outra assinatura. Desinstale o Prisma da TV e instale de novo. As configurações e o histórico se perdem.
+
+> As instruções para Windows e macOS seguem a documentação da Samsung e do Docker e ainda não foram testadas pelo autor. Se algo for diferente no seu computador, [abra uma issue](https://github.com/pernambucopirate/Prisma/issues).
 
 ### Opcional: chaves gratuitas
 Os pôsteres e sinopses vêm do [TMDB](https://www.themoviedb.org/settings/api), e as legendas online do [OpenSubtitles](https://www.opensubtitles.com/consumers). As duas chaves são gratuitas.

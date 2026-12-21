@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (repository only, the app is unchanged)
+- Install on **Windows** (`tv-install.cmd` / `tv-install.ps1`, with Docker Desktop or Tizen Studio) and **macOS** (`tv-install.sh` with Docker Desktop, or `build.sh` with Tizen Studio).
+- `build.sh` creates a certificate profile when there is none.
+- GitHub Actions checks the code and translations, and attaches a `Prisma-<version>.wgt` to each release.
+- README: install steps for the three systems, ready-made `.wgt` and troubleshooting.
 ## 2.0.0 — first public release
 - Published under the **GNU GPL v3 or later**.
 - **10 interface languages**: Português, English, Español, 中文（简体）, हिन्दी, Français, العربية, বাংলা, Русский, اردو. They follow the TV language by default and can be chosen in *Settings › App language*. Arabic and Urdu use a right-to-left layout. Dates, clock (12/24 h), decimal separator and episode codes (S1E2 / T1E2) follow the language. TMDB metadata comes in the chosen language.

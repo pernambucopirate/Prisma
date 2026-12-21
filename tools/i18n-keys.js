@@ -30,7 +30,7 @@ var list = Object.keys(keys).sort();
 if (process.argv.indexOf('--json') >= 0) { process.stdout.write(JSON.stringify(list, null, 1) + '\n'); process.exit(0); }
 console.log(list.length + ' texts');
 if (bad.length) console.log('T() without a literal text (cannot be translated):', bad.join(', '));
-var langDir = path.join(ROOT, 'js', 'lang');
+var langDir = path.join(ROOT, 'js', 'lang'), failed = false;
 (fs.existsSync(langDir) ? fs.readdirSync(langDir) : []).filter(function (f) { return /\.js$/.test(f); }).forEach(function (f) {
   var table = {};
   global.PRISMA_I18N = { add: function (code, t) { table = t; } };
@@ -42,6 +42,9 @@ var langDir = path.join(ROOT, 'js', 'lang');
     var want = (k.match(/\{\d+\}/g) || []).sort().join(), got = (table[k].match(/\{\d+\}/g) || []).sort().join();
     return want !== got;
   });
+  if (ph.length) failed = true;
   console.log(f + ': ' + (list.length - miss.length) + '/' + list.length + ' translated' +
     (miss.length ? ', missing ' + miss.length : '') + (unused.length ? ', unused ' + unused.length : '') + (ph.length ? ', PLACEHOLDER MISMATCH ' + ph.length + ': ' + JSON.stringify(ph.slice(0, 5)) : ''));
 });
+// A wrong placeholder breaks the text on screen, so it fails CI. Missing texts only fall back to Portuguese.
+if (failed) process.exit(1);

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Packages, signs and installs Prisma Player on a Samsung TV, using a container with the Tizen CLI
-# (no Tizen Studio needed). Works with podman or docker on any Linux distro (Bazzite, Fedora, Ubuntu…).
+# (no Tizen Studio needed). Linux (podman or docker) and macOS (Docker Desktop, OrbStack, Colima or podman).
+# On Windows, use tv-install.cmd / tv-install.ps1 instead.
 #
 # Usage:  ./tv-install.sh <TV-IP>
 #         PROFILE=myprofile ./tv-install.sh <TV-IP>     (use another certificate profile)
@@ -18,39 +19,34 @@ if [ -z "$TV_IP" ]; then
   exit 1
 fi
 PROFILE="${PROFILE:-prisma}"
-APP_ID="PrSmPlay01.Prisma"
-PKG_ID="PrSmPlay01"
 DIR="$(cd "$(dirname "$0")" && pwd)"
-ENGINE="$(command -v podman || command -v docker || true)"
-[ -n "$ENGINE" ] || { echo "podman or docker is required."; exit 1; }
-VOL=":Z"; [ "$(basename "$ENGINE")" = "docker" ] && VOL=""
 
-"$ENGINE" run --rm --network host \
+if [ "$(uname -s)" = "Darwin" ]; then
+  # macOS: Docker Desktop is the usual engine. Host networking does not reach the LAN there,
+  # but the default network does, and the TV sees the Mac's own IP.
+  ENGINE="$(command -v docker || command -v podman || true)"
+  NET=""
+else
+  ENGINE="$(command -v podman || command -v docker || true)"
+  NET="--network host"
+fi
+if [ -z "$ENGINE" ]; then
+  echo "A container engine is required:"
+  echo "  Linux: install podman or docker from your distribution."
+  echo "  macOS: install Docker Desktop (https://www.docker.com/products/docker-desktop/) and open it once."
+  exit 1
+fi
+if ! "$ENGINE" info >/dev/null 2>&1; then
+  echo "$(basename "$ENGINE") is installed but not running. Start it (on macOS: open Docker Desktop) and try again."
+  exit 1
+fi
+# SELinux label for podman on Linux; docker and macOS do not need it.
+VOL=":Z"
+{ [ "$(basename "$ENGINE")" = "docker" ] || [ "$(uname -s)" = "Darwin" ]; } && VOL=""
+
+# The Tizen image is built for x86-64. On Apple Silicon and ARM Linux it runs emulated (slower, but works).
+"$ENGINE" run --rm $NET --platform linux/amd64 \
+  -e TV_IP="$TV_IP" -e PROFILE="$PROFILE" \
   -v "$DIR":/app$VOL \
   -v tizendata:/home/developer \
-  docker.io/vitalets/tizen-webos-sdk bash -c "
-set -e
-if ! tizen security-profiles list 2>/dev/null | grep -qw '$PROFILE'; then
-  echo '==> Creating a Tizen author certificate (profile $PROFILE)'
-  tizen certificate -a '$PROFILE' -p prismaplayer -c BR -f '$PROFILE' >/dev/null
-  P12=\$(find /home/developer -name '$PROFILE.p12' | head -1)
-  tizen security-profiles add -n '$PROFILE' -a \"\$P12\" -p prismaplayer >/dev/null
-fi
-echo '==> Connecting to the TV $TV_IP'
-sdb connect $TV_IP
-rm -rf /tmp/app /tmp/out && mkdir -p /tmp/app /tmp/out
-cp -r /app/config.xml /app/index.html /app/icon.png /app/css /app/js /app/img /tmp/app/
-rm -rf /tmp/app/js/node_modules
-if [ -f /app/chaves.json ]; then cp /app/chaves.json /tmp/app/; else echo '{}' > /tmp/app/chaves.json; fi
-echo '==> Packaging and signing'
-tizen package -t wgt -s '$PROFILE' -o /tmp/out -- /tmp/app
-mv /tmp/out/*.wgt /tmp/out/prisma.wgt
-echo '==> Installing'
-if ! tizen install -n prisma.wgt -s $TV_IP:26101 -- /tmp/out | tee /tmp/log | grep -q 'successfully'; then
-  cat /tmp/log
-  echo '--> trying the TV installer directly'
-  sdb -s $TV_IP:26101 shell 0 vd_appinstall $PKG_ID /home/owner/share/tmp/sdk_tools/tmp/prisma.wgt
-fi
-tizen run -p $APP_ID -s $TV_IP:26101 || true
-echo 'Done! Prisma Player is also in the TV app list.'
-"
+  docker.io/vitalets/tizen-webos-sdk bash /app/tools/container-install.sh

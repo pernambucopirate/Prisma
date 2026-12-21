@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Checks the code and builds Prisma-<version>.wgt.
+# - On every push and pull request: checks only, and the .wgt is kept as a workflow artifact.
+# - When a release is published: the .wgt is attached to that release.
+# - "Run workflow" by hand: give a tag (e.g. v2.0.0) to attach the .wgt to an existing release.
+#
+# The .wgt is signed with a throwaway Tizen author certificate made during the build.
+# TVs that only accept Samsung-signed apps refuse it: build it yourself (see README.md).
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach the .wgt to (optional, e.g. v2.0.0)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: for f in js/*.js js/*/*.js; do node --check "$f"; done
+
+      - name: Check translations
+        run: |
+          cd tools && npm install --no-save --no-audit --no-fund acorn acorn-walk && cd ..
+          node tools/i18n-keys.js
+
+      - name: Build the .wgt
+        run: |
+          mkdir -p dist && chmod 777 dist
+          docker run --rm -e OUT=/app/dist -v "$PWD":/app docker.io/vitalets/tizen-webos-sdk \
+            bash /app/tools/container-install.sh
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-wgt
+          path: dist/*.wgt
+
+      - name: Attach to the release
+        if: github.event_name == 'release' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" dist/*.wgt --clobber
