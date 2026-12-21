@@ -90,17 +90,17 @@ Escolha um dos caminhos:
 | **B. Tizen Studio** | `tv-install.cmd <IP-da-TV> -TizenStudio` | `./build.sh <IP-da-TV>` | `./build.sh <IP-da-TV>` |
 
 #### A. Com contêiner
-- **Windows**: instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e abra uma vez. Na pasta do Prisma, clique duas vezes em **`tv-install.cmd`** e digite o IP da TV. No terminal, o comando é `.\tv-install.cmd 192.168.0.31`.
-- **macOS**: instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) (OrbStack ou Colima também servem) e abra. No Terminal, dentro da pasta do Prisma, rode `./tv-install.sh 192.168.0.31`. Nos Macs com Apple Silicon, as ferramentas do Tizen rodam emuladas e ficam mais lentas.
-- **Linux**: com `podman` ou `docker`, rode `./tv-install.sh 192.168.0.31`.
+- **Windows**: instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e abra uma vez. Na pasta do Prisma, clique duas vezes em **`tv-install.cmd`** e digite o IP da TV. No terminal, o comando é `.\tv-install.cmd <IP-da-TV>`.
+- **macOS**: instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) (OrbStack ou Colima também servem) e abra. No Terminal, dentro da pasta do Prisma, rode `./tv-install.sh <IP-da-TV>`. Nos Macs com Apple Silicon, as ferramentas do Tizen rodam emuladas e ficam mais lentas.
+- **Linux**: com `podman` ou `docker`, rode `./tv-install.sh <IP-da-TV>`.
 
 Os scripts usam a imagem [`vitalets/tizen-webos-sdk`](https://hub.docker.com/r/vitalets/tizen-webos-sdk). Na primeira vez, criam um certificado de assinatura e o guardam no volume `tizendata`. Depois empacotam, instalam e abrem o app. Para atualizar, rode o mesmo comando.
 
 #### B. Com o Tizen Studio
 1. Instale o [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download). No **Package Manager › Extension SDK**, instale a **Samsung Certificate Extension** e as **TV Extensions**.
 2. Rode, na pasta do Prisma:
-   - **Windows**: `.\tv-install.cmd 192.168.0.31 -TizenStudio`
-   - **macOS e Linux**: `./build.sh 192.168.0.31`
+   - **Windows**: `.\tv-install.cmd <IP-da-TV> -TizenStudio`
+   - **macOS e Linux**: `./build.sh <IP-da-TV>`
 
 Se não houver um perfil de certificado chamado `prisma`, o script cria um certificado de autor Tizen. Para usar outro perfil: `PROFILE=nome ./build.sh …`, ou `-CertProfile nome` no Windows. Os scripts procuram o Tizen Studio em `~/tizen-studio` e, no Windows, também em `C:\tizen-studio`. Se estiver em outro lugar, defina `TIZEN_HOME`.
 

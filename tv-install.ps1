@@ -9,11 +9,11 @@
   The TV must be in Developer Mode with this computer's IP (see README.md).
 
 .EXAMPLE
-  .\tv-install.cmd 192.168.0.31
+  .\tv-install.cmd 192.168.1.50
   Easiest way: the .cmd file runs this script without changing the PowerShell execution policy.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\tv-install.ps1 192.168.0.31 -TizenStudio
+  powershell -ExecutionPolicy Bypass -File .\tv-install.ps1 192.168.1.50 -TizenStudio
 #>
 param(
   [Parameter(Position = 0)][string]$TvIp,
@@ -26,7 +26,7 @@ $Dir = $PSScriptRoot
 $AppId = 'PrSmPlay01.Prisma'
 $Image = 'docker.io/vitalets/tizen-webos-sdk'
 
-if (-not $TvIp) { $TvIp = Read-Host 'TV IP address (e.g. 192.168.0.31)' }
+if (-not $TvIp) { $TvIp = Read-Host 'TV IP address (e.g. 192.168.1.50)' }
 $TvIp = $TvIp.Trim()
 if ($TvIp -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { Write-Host "Invalid IP address: $TvIp" -ForegroundColor Red; exit 1 }
 

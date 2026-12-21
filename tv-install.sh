@@ -15,7 +15,7 @@ set -euo pipefail
 
 TV_IP="${1:-${TV_IP:-}}"
 if [ -z "$TV_IP" ]; then
-  echo "Usage: $0 <TV-IP>    (e.g. $0 192.168.0.31)"
+  echo "Usage: $0 <TV-IP>    (e.g. $0 192.168.1.50)"
   exit 1
 fi
 PROFILE="${PROFILE:-prisma}"
