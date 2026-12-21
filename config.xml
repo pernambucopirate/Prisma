@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Prisma Player — SPDX-License-Identifier: GPL-3.0-or-later -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://prisma.player/tv" version="2.0.0" viewmodes="maximized">
+    <tizen:application id="PrSmPlay01.Prisma" package="PrSmPlay01" required_version="2.3"/>
+    <tizen:profile name="tv-samsung"/>
+
+    <name>Prisma Player</name>
+    <description>Free and open-source video player for Samsung Smart TVs (Tizen 2.3+): 4K/8K, HDR10/HDR10+, HEVC, AV1, VP9, fully customizable subtitles, USB, network folders, URL/M3U and Jellyfin. GPL-3.0-or-later.</description>
+    <author href="https://github.com/pernambucopirate/Prisma-Player">PernambucoPirate</author>
+    <license href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</license>
+    <icon src="icon.png"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+
+    <access origin="*" subdomains="true"/>
+    <tizen:allow-navigation>*</tizen:allow-navigation>
+    <tizen:content-security-policy>default-src * 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; img-src * data: blob:; media-src * data: blob: file:; connect-src * data: blob: file:</tizen:content-security-policy>
+
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>
+    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>
+    <tizen:privilege name="http://tizen.org/privilege/externalstorage"/>
+    <tizen:privilege name="http://tizen.org/privilege/mediastorage"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.audio"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.info"/>
+
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                   encryption="disable" install-location="auto" hwkey-event="enable"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="false"/>
+</widget>

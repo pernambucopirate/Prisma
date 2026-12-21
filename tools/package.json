@@ -1,0 +1,8 @@
+{
+  "name": "prisma-player-tools",
+  "private": true,
+  "description": "Developer tools only (translation checker). The app itself has no dependencies.",
+  "license": "GPL-3.0-or-later",
+  "scripts": { "i18n": "node i18n-keys.js" },
+  "devDependencies": { "acorn": "^8.11.0", "acorn-walk": "^8.3.0" }
+}

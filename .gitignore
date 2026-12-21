@@ -1,0 +1,22 @@
+# your API keys (copy chaves.exemplo.json to chaves.json)
+chaves.json
+# build output
+dist/
+*.wgt
+# Tizen Studio / signing
+.buildResult/
+.sign/
+*.p12
+author.csr
+.project
+.tproject
+.settings/
+# tools
+tools/node_modules/
+node_modules/
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

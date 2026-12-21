@@ -1,0 +1,89 @@
+/* Prisma Player — SPDX-License-Identifier: GPL-3.0-or-later */
+/* GERADO por tools/make-legacy-css.py — não edite à mão. Carregado só em TVs sem variáveis CSS ou sem grid. */
+html, body { background: #070910; color: #eef1ff; }
+#app { background: radial-gradient(1200px 700px at 85% -10%, rgba(139, 92, 246, .22), transparent 60%),
+    radial-gradient(900px 600px at 10% 110%, rgba(34, 211, 238, .14), transparent 60%),
+    #070910; }
+#sidebar { border-right: 1px solid rgba(255, 255, 255, .08); }
+.brand-mark { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.menu-item { color: #9aa3c4; }
+.menu-item.active .ic { color: #22d3ee; }
+.tv-model { color: #6b7394; }
+#crumbs { color: #9aa3c4; }
+#crumbs .sep { color: #6b7394; }
+#clock { color: #9aa3c4; }
+.hero-sub { color: #9aa3c4; }
+.card-art { border-radius: 18px; }
+.card-badge { background: #8b5cf6; }
+.card-progress div { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.card-sub { color: #9aa3c4; }
+.card.focused .card-art { box-shadow: 0 0 0 4px #fff, 0 18px 50px rgba(139, 92, 246, .45); }
+.mh-line .dot { color: #6b7394; }
+.mh-file { color: #6b7394; }
+.toolbar .path { color: #9aa3c4; }
+.li-sub { color: #6b7394; }
+.li-meta { color: #9aa3c4; }
+.list-item.focused .li-icon { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.btn.primary { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.form-block { border: 1px solid rgba(255, 255, 255, .08); }
+.field-label { color: #9aa3c4; }
+.text-input:focus { border-color: #22d3ee; }
+.login-box { border: 1px solid rgba(255, 255, 255, .08); }
+.login-logo { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.login-sub { color: #9aa3c4; }
+.empty { color: #9aa3c4; }
+.empty-icon { color: #6b7394; }
+.loading { color: #9aa3c4; }
+.key-legend { color: #6b7394; }
+.opt-desc { color: #6b7394; }
+.range-fill { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.settings-section { color: #22d3ee; }
+.side-title { color: #9aa3c4; }
+.side-note { color: #6b7394; }
+.tv-card { border: 1px solid rgba(255, 255, 255, .08); }
+.info-row { border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ik { color: #9aa3c4; }
+.modal-msg { color: #9aa3c4; }
+.guide-h { color: #22d3ee; }
+.guide-item { border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.gi-v { color: #9aa3c4; }
+.spinner { border-top-color: #22d3ee; }
+.sub-block.bottom { bottom: 7%; }
+.sub-line { max-width: 80%; line-height: 1.25; }
+.sub-line span { font-family: initial; font-size: 54px; color: #fff; font-weight: 700; text-shadow: initial; background: transparent; padding: 0; text-transform: none; }
+#progress-fill { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.panel-note { color: #9aa3c4; }
+#panel { background: rgba(13, 17, 32, .94); border-left: 1px solid rgba(255, 255, 255, .08); }
+.panel-section { color: #22d3ee; }
+.panel-item .check { color: #22d3ee; }
+.pi-sub { color: #6b7394; }
+.panel-empty { color: #9aa3c4; }
+.nu-label { color: #22d3ee; }
+.nu-count { color: #9aa3c4; }
+body.lite .sub-line span { text-shadow: initial !important; }
+body.lite #app { background: #070910; }
+.qs-ask { color: #9aa3c4; }
+.qs-help { color: #6b7394; }
+.storage-meter { border: 1px solid rgba(255, 255, 255, .08); }
+.meter-legend { color: #9aa3c4; }
+.bt-num { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.bt-tip { color: #9aa3c4; }
+.jf-who { color: #9aa3c4; }
+.jf-bd { background: #070910; }
+.jt-prog div { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.jt-count { background: #8b5cf6; }
+.jf-tile.focused .jt-art { box-shadow: 0 0 0 4px #fff, 0 18px 50px rgba(139, 92, 246, .45); }
+.jp-role { color: #9aa3c4; }
+.jf-person.focused .jp-ph { box-shadow: 0 0 0 4px #fff, 0 18px 50px rgba(139, 92, 246, .45); }
+.jf-grid-head .cnt { color: #9aa3c4; }
+.rl-bar div { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+.subprog .sp-bar div { background: linear-gradient(120deg, #8b5cf6 0%, #3b82f6 50%, #22d3ee 100%); }
+
+/* sem CSS grid: cartões em flex com quebra de linha */
+.row-track.wrap { display: flex; flex-wrap: wrap; }
+.row-track.wrap .card { margin: 0 28px 34px 0; }
+.view-home .row-track.wrap.home-grid .card { margin: 0 26px 26px 0; }
+html[dir="rtl"] .row-track.wrap .card { margin: 0 0 34px 28px; }
+.form-grid { display: flex; }
+.form-grid > * { flex: 1; margin-right: 40px; }
+.form-grid > *:last-child { margin-right: 0; }
