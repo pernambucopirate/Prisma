@@ -16,7 +16,16 @@ if ! tizen security-profiles list 2>/dev/null | grep -qw "$PROFILE"; then
   echo "==> Creating a Tizen author certificate (profile $PROFILE)"
   tizen certificate -a "$PROFILE" -p prismaplayer -c BR -f "$PROFILE" >/dev/null
   P12=$(find "$HOME" -name "$PROFILE.p12" | head -1)
+  [ -n "$P12" ] || { echo "Certificate file was not created."; exit 1; }
   tizen security-profiles add -n "$PROFILE" -a "$P12" -p prismaplayer >/dev/null
+  # Without a desktop keyring (containers, CI) the Tizen CLI cannot read the passwords it saved in
+  # *.pwd files and packaging fails with "An error has occurred". Store them in profiles.xml instead.
+  PXML=$(find "$HOME" -name profiles.xml -path '*tizen-studio-data*' | head -1)
+  if [ -n "$PXML" ]; then
+    sed -i -e 's|password="[^"]*/author/[^"]*\.pwd"|password="prismaplayer"|g' \
+           -e 's|password="[^"]*distributor[^"]*\.pwd"|password="tizenpkcs12passfordsigner"|g' "$PXML"
+    tizen cli-config "profiles.path=$PXML" >/dev/null || true
+  fi
 fi
 
 rm -rf /tmp/app /tmp/out && mkdir -p /tmp/app /tmp/out
@@ -25,7 +34,11 @@ rm -rf /tmp/app/js/node_modules
 if [ -f /app/chaves.json ]; then cp /app/chaves.json /tmp/app/; else echo '{}' > /tmp/app/chaves.json; fi
 
 echo '==> Packaging and signing'
-tizen package -t wgt -s "$PROFILE" -o /tmp/out -- /tmp/app
+if ! tizen package -t wgt -s "$PROFILE" -o /tmp/out -- /tmp/app || ! ls /tmp/out/*.wgt >/dev/null 2>&1; then
+  echo '--> Packaging failed. Tizen CLI log:'
+  tail -n 40 "$(find / -name cli.log -path "*tools/ide*" 2>/dev/null | head -1)" 2>/dev/null || true
+  exit 1
+fi
 mv /tmp/out/*.wgt /tmp/out/prisma.wgt
 
 if [ -n "$OUT" ]; then
