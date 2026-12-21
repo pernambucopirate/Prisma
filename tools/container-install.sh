@@ -18,6 +18,10 @@ if ! tizen security-profiles list 2>/dev/null | grep -qw "$PROFILE"; then
   P12=$(find "$HOME" -name "$PROFILE.p12" | head -1)
   [ -n "$P12" ] || { echo "Certificate file was not created."; exit 1; }
   tizen security-profiles add -n "$PROFILE" -a "$P12" -p prismaplayer >/dev/null
+  # Without a desktop keyring (containers, CI) the passwords saved in *.pwd files cannot be read back
+  # ("Invalid password"). Clear them in profiles.xml so the CLI asks for them while packaging.
+  PXML=$(find "$HOME" -name profiles.xml -path '*tizen-studio-data*' | head -1)
+  [ -n "$PXML" ] && sed -i 's|password="[^"]*\.pwd"|password=""|g' "$PXML"
 fi
 
 rm -rf /tmp/app /tmp/out && mkdir -p /tmp/app /tmp/out
@@ -26,8 +30,8 @@ rm -rf /tmp/app/js/node_modules
 if [ -f /app/chaves.json ]; then cp /app/chaves.json /tmp/app/; else echo '{}' > /tmp/app/chaves.json; fi
 
 echo '==> Packaging and signing'
-# Without a desktop keyring (containers, CI) the Tizen CLI asks for the certificate passwords on the
-# terminal. Answer them: the author password used above, then the public password of Tizen's distributor.
+# Answer the password questions, if the CLI asks: the author password used above, then the public
+# password of Tizen's distributor certificate. A profile that does not ask simply ignores this input.
 if ! printf 'prismaplayer\ntizenpkcs12passfordsigner\n' | tizen package -t wgt -s "$PROFILE" -o /tmp/out -- /tmp/app || ! ls /tmp/out/*.wgt >/dev/null 2>&1; then
   echo '--> Packaging failed. Tizen CLI log:'
   for LOG in $(find / -name 'cli.log*' 2>/dev/null | head -3); do echo "[$LOG]"; tail -n 40 "$LOG"; done
