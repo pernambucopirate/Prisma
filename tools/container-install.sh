@@ -30,14 +30,34 @@ rm -rf /tmp/app/js/node_modules
 if [ -f /app/chaves.json ]; then cp /app/chaves.json /tmp/app/; else echo '{}' > /tmp/app/chaves.json; fi
 
 echo '==> Packaging and signing'
-# If the CLI asks for passwords (profiles made above), tools/tizen-answer.py answers them on a
-# pseudo-terminal. Without python3, "script" gives the CLI a terminal and the answers go in order.
+# If the CLI asks for passwords (profiles made above), answer each question as it appears.
+# "script" gives the CLI the terminal it needs; a loop reads its output and replies through a FIFO.
 # A profile that does not ask, such as one made in Tizen Studio, ignores all this.
-if command -v python3 >/dev/null; then
-  PKG_OK() { python3 /app/tools/tizen-answer.py prismaplayer -- tizen package -t wgt -s "$PROFILE" -o /tmp/out -- /tmp/app; }
-else
-  PKG_OK() { printf 'prismaplayer\nN\ntizenpkcs12passfordsigner\nN\n' | script -qec "tizen package -t wgt -s '$PROFILE' -o /tmp/out -- /tmp/app" /dev/null; }
-fi
+answer_prompts() {
+  local ts=/tmp/pkg.out fifo=/tmp/pkg.in spid last size done_at=-1 n=0 reply
+  rm -f "$ts" "$fifo"; mkfifo "$fifo"; : > "$ts"
+  exec 3<>"$fifo"
+  script -qfec "$*" "$ts" <&3 >/dev/null 2>&1 &
+  spid=$!
+  while kill -0 "$spid" 2>/dev/null; do
+    sleep 0.5; n=$((n + 1))
+    [ "$n" -gt 600 ] && { echo '--> No progress for 5 minutes, stopping.'; kill "$spid"; break; }
+    size=$(stat -c %s "$ts"); [ "$size" = "$done_at" ] && continue
+    last=$(tail -c 120 "$ts" | tr -d '\r')
+    reply=""
+    case "$last" in
+      *[Aa]uthor\ password:\ ) reply=prismaplayer ;;
+      *[Dd]istributor*password:\ ) reply=tizenpkcs12passfordsigner ;;   # public password of Tizen's distributor certificates
+      *"(N) ?"|*"(N)?") reply=N ;;                                       # "Save ... password?" -> no
+    esac
+    if [ -n "$reply" ]; then printf '%s\n' "$reply" >&3; done_at=$size; fi
+  done
+  wait "$spid"; local rc=$?
+  exec 3>&-
+  sed 's/\r//g' "$ts"; echo
+  return $rc
+}
+PKG_OK() { answer_prompts "tizen package -t wgt -s '$PROFILE' -o /tmp/out -- /tmp/app"; }
 if ! PKG_OK || ! ls /tmp/out/*.wgt >/dev/null 2>&1; then
   echo '--> Packaging failed. Tizen CLI log:'
   for LOG in $(find / -name 'cli.log*' 2>/dev/null | head -3); do echo "[$LOG]"; tail -n 40 "$LOG"; done
