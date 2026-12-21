@@ -19,9 +19,9 @@ if ! tizen security-profiles list 2>/dev/null | grep -qw "$PROFILE"; then
   [ -n "$P12" ] || { echo "Certificate file was not created."; exit 1; }
   tizen security-profiles add -n "$PROFILE" -a "$P12" -p prismaplayer >/dev/null
   # Without a desktop keyring (containers, CI) the passwords saved in *.pwd files cannot be read back
-  # ("Invalid password"). Clear the author one in profiles.xml so the CLI asks for it while packaging.
+  # ("Invalid password"). Clear them in profiles.xml so the CLI asks for them while packaging.
   PXML=$(find "$HOME" -name profiles.xml -path '*tizen-studio-data*' | head -1)
-  [ -n "$PXML" ] && sed -i 's|password="[^"]*/author/[^"]*\.pwd"|password=""|g' "$PXML"
+  [ -n "$PXML" ] && sed -i 's|password="[^"]*\.pwd"|password=""|g' "$PXML"
 fi
 
 rm -rf /tmp/app /tmp/out && mkdir -p /tmp/app /tmp/out
@@ -30,12 +30,15 @@ rm -rf /tmp/app/js/node_modules
 if [ -f /app/chaves.json ]; then cp /app/chaves.json /tmp/app/; else echo '{}' > /tmp/app/chaves.json; fi
 
 echo '==> Packaging and signing'
-# Answer the password questions, if the CLI asks: the author password used above, then the public
-# password of Tizen's distributor certificate. A profile that does not ask simply ignores this input.
-# The CLI reads passwords from a terminal only, so "script" gives it one (CI and docker run have none).
-PKG="tizen package -t wgt -s '$PROFILE' -o /tmp/out -- /tmp/app"
-if command -v script >/dev/null; then RUN="script -qec \"$PKG\" /dev/null"; else RUN="$PKG"; fi
-if ! printf 'prismaplayer\ntizenpkcs12passfordsigner\n' | eval "$RUN" || ! ls /tmp/out/*.wgt >/dev/null 2>&1; then
+# If the CLI asks for passwords (profiles made above), tools/tizen-answer.py answers them on a
+# pseudo-terminal. Without python3, "script" gives the CLI a terminal and the answers go in order.
+# A profile that does not ask, such as one made in Tizen Studio, ignores all this.
+if command -v python3 >/dev/null; then
+  PKG_OK() { python3 /app/tools/tizen-answer.py prismaplayer -- tizen package -t wgt -s "$PROFILE" -o /tmp/out -- /tmp/app; }
+else
+  PKG_OK() { printf 'prismaplayer\nN\ntizenpkcs12passfordsigner\nN\n' | script -qec "tizen package -t wgt -s '$PROFILE' -o /tmp/out -- /tmp/app" /dev/null; }
+fi
+if ! PKG_OK || ! ls /tmp/out/*.wgt >/dev/null 2>&1; then
   echo '--> Packaging failed. Tizen CLI log:'
   for LOG in $(find / -name 'cli.log*' 2>/dev/null | head -3); do echo "[$LOG]"; tail -n 40 "$LOG"; done
   exit 1
